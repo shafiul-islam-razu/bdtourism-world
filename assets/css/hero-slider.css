@@ -1,30 +1,32 @@
 /*
-  BD Tourism . World: home page hero photo slider
-  Loaded by index.html only. Colours come from the :root variables in style.css.
+  BD Tourism . World: home page hero (photo slider, compact title and search bar)
+  Loaded by index.html only, after style.css, so these rules win over the hero rules there.
   Slide photos, captions and alt text live in index.html (the .hs-slide figures).
-  Timing (how long each photo stays) is HS_INTERVAL in assets/js/hero-slider.js
-  and --hs-interval below. Keep the two numbers the same.
+  How long each photo stays: HS_INTERVAL in assets/js/hero-slider.js and --hs-interval below (keep the same).
 */
 
 .hero {
   --hs-interval: 6500ms;
   --hs-fade: 1400ms;
   --hs-edge: clamp(16px, 3vw, 48px);
-  padding-bottom: 104px;
+  min-height: min(92vh, 860px);
+  padding-bottom: 64px;
   touch-action: pan-y;
 }
 
-/* ---------- photo layer (sits under the dark overlay from style.css) ---------- */
-.hs-slides {
-  position: absolute; inset: 0; z-index: -2; overflow: hidden;
-  background: var(--dark);
+/* light shade only at the top (menu) and bottom, so the photo stays the star */
+.hero::before {
+  background: linear-gradient(180deg, rgba(8, 22, 17, .55) 0%, rgba(8, 22, 17, .08) 30%, rgba(8, 22, 17, .10) 55%, rgba(8, 22, 17, .62) 100%);
 }
-/* extra shade on the text side so white type stays readable on bright photos */
+
+/* ---------- photo layer (sits under the shade above) ---------- */
+.hs-slides { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--dark); }
+/* a soft pool of shade behind the text block only, so the rest of the photo stays bright */
 .hs-slides::after {
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8, 22, 17, .62) 0%, rgba(8, 22, 17, .38) 46%, rgba(8, 22, 17, .06) 80%, rgba(8, 22, 17, 0) 100%),
-    linear-gradient(0deg, rgba(8, 22, 17, .34) 0%, rgba(8, 22, 17, 0) 38%);
+    radial-gradient(ellipse 78% 88% at 8% 82%, rgba(8, 22, 17, .62) 0%, rgba(8, 22, 17, .44) 45%, rgba(8, 22, 17, 0) 100%),
+    linear-gradient(90deg, rgba(8, 22, 17, .18) 0%, rgba(8, 22, 17, 0) 50%);
 }
 
 .hs-slide {
@@ -47,101 +49,107 @@
 /* slow "Ken Burns" drift: odd slides push in, even slides pull out */
 @keyframes hs-kb-in  { from { transform: scale(1.05) translate3d(0, 0, 0); } to { transform: scale(1.15) translate3d(-1.4%, -1%, 0); } }
 @keyframes hs-kb-out { from { transform: scale(1.15) translate3d(1.4%, 1%, 0); } to { transform: scale(1.05) translate3d(0, 0, 0); } }
-.hs-slide.is-active img, .hs-slide.is-leaving img {
-  animation: hs-kb-in calc(var(--hs-interval) + var(--hs-fade) * 2) ease-out both;
-}
+.hs-slide.is-active img, .hs-slide.is-leaving img { animation: hs-kb-in calc(var(--hs-interval) + var(--hs-fade) * 2) ease-out both; }
 .hs-slide:nth-child(even).is-active img, .hs-slide:nth-child(even).is-leaving img { animation-name: hs-kb-out; }
 .hero.is-paused .hs-slide img { animation-play-state: paused; }
 
 @media (max-width: 700px) {
-  /* On phones the hero is very tall (headline + search box + list), so the photo fills
-     only the top band and fades into the dark green; this keeps it sharp and recognisable. */
-  .hs-slides {
-    bottom: auto; height: 560px;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
-            mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
-  }
   .hs-slide img { object-position: var(--pos-m, var(--pos, 50% 50%)); }
-  .hs-slides::after {
-    background:
-      linear-gradient(180deg, rgba(8, 22, 17, .22) 0%, rgba(8, 22, 17, .18) 45%, rgba(8, 22, 17, .30) 100%);
-  }
+  .hs-slides::after { background: linear-gradient(180deg, rgba(8, 22, 17, .30) 0%, rgba(8, 22, 17, .46) 30%, rgba(8, 22, 17, .52) 100%); }
 }
 
-/* ---------- controls ---------- */
+/* ---------- title and intro: smaller ---------- */
+.hero .eyebrow { font-size: .72rem; margin-bottom: .55rem; color: #ffe6c8; }
+.hero .eyebrow, .hero h1, .hero .lede, .hero .trust { text-shadow: 0 1px 14px rgba(0, 0, 0, .38); }
+.hero h1 { max-width: 22ch; font-size: clamp(1.9rem, 3.7vw, 3.1rem); line-height: 1.1; margin-bottom: .35em; }
+.hero .lede { font-size: clamp(.95rem, 1.25vw, 1.05rem); max-width: 50ch; margin-bottom: 1.25rem; }
+.hero .trust { font-size: .8rem; margin-top: 1rem; gap: 6px 18px; opacity: .92; }
+.hero .trust li::before { width: 6px; height: 6px; margin-right: 6px; }
+
+/* ---------- compact search bar: one slim glass pill ---------- */
+.hero .finder {
+  max-width: 740px; padding: 5px; gap: 0; align-items: stretch;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  border-radius: 999px; color: #fff;
+  background: rgba(10, 24, 19, .50);
+  border: 1px solid rgba(255, 255, 255, .30);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+.hero .finder label {
+  position: relative; gap: 1px; padding: 7px 18px 6px; border-radius: 999px; cursor: pointer;
+  font-size: .62rem; letter-spacing: .12em; color: rgba(255, 255, 255, .82);
+  transition: background .2s ease;
+}
+.hero .finder label + label::before {
+  content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: rgba(255, 255, 255, .28);
+}
+.hero .finder label:hover { background: rgba(255, 255, 255, .12); }
+.hero .finder label:focus-within { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 2px var(--gold); }
+.hero .finder select {
+  border: 0; border-radius: 0; background-color: transparent; color: #fff; cursor: pointer;
+  padding: 1px 16px 1px 0; font-size: .95rem; font-weight: 600; text-overflow: ellipsis;
+  -webkit-appearance: none; appearance: none; outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 2px center; background-size: 9px 6px;
+}
+.hero .finder select option { color: #14211c; background: #fff; }
+.hero .finder .btn {
+  height: auto; min-height: 0; margin: 0; padding: 0 1.6em; font-size: .92rem; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(226, 73, 47, .35);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), background .2s ease, box-shadow .25s ease;
+}
+.hero .finder .btn:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 10px 22px rgba(226, 73, 47, .45); }
+.hero .finder .btn:active { transform: scale(.97); }
+
+@media (max-width: 900px) {
+  .hero .finder { grid-template-columns: 1fr 1fr; border-radius: 22px; padding: 6px; gap: 4px; max-width: 520px; }
+  .hero .finder label { border-radius: 16px; padding: 8px 14px 7px; background: rgba(255, 255, 255, .08); }
+  .hero .finder label:first-child { grid-column: 1 / -1; }
+  .hero .finder label + label::before { display: none; }
+  .hero .finder .btn { grid-column: 1 / -1; padding: .8em 1.4em; border-radius: 16px; }
+}
+
+/* ---------- slim controls: progress bar + pause button ---------- */
 .hs-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .hs-ui > * { pointer-events: auto; }
 
-/* segmented progress bar along the bottom edge */
 .hs-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; padding: 0 4px; }
 .hs-seg { position: relative; flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
 .hs-seg::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 4px; border-radius: 4px;
-  background: rgba(255, 255, 255, .3); transition: height .25s ease, background .25s ease;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 3px;
+  background: rgba(255, 255, 255, .30); transition: height .25s ease, background .25s ease;
 }
 .hs-fill {
-  position: absolute; left: 0; right: 0; bottom: 4px; height: 4px; border-radius: 4px;
+  position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 3px;
   background: var(--gold); transform: scaleX(0); transform-origin: left center; transition: height .25s ease;
 }
-.hs-seg:hover::before, .hs-seg:focus-visible::before { height: 8px; background: rgba(255, 255, 255, .5); }
-.hs-seg:hover .hs-fill, .hs-seg:focus-visible .hs-fill { height: 8px; }
+.hs-seg:hover::before, .hs-seg:focus-visible::before { height: 7px; background: rgba(255, 255, 255, .5); }
+.hs-seg:hover .hs-fill, .hs-seg:focus-visible .hs-fill { height: 7px; }
 .hs-seg.is-done .hs-fill { transform: scaleX(1); }
 @keyframes hs-fill { to { transform: scaleX(1); } }
 .hs-seg.is-active .hs-fill { animation: hs-fill var(--hs-interval) linear forwards; }
 .hero.is-paused .hs-seg.is-active .hs-fill { animation-play-state: paused; }
 .hero.hs-static .hs-seg.is-active .hs-fill { animation: none; transform: scaleX(1); }
 
-/* thumbnail rail (wide screens only, so it never touches the search box) */
-.hs-rail { position: absolute; right: var(--hs-edge); top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 10px; }
-@media (min-width: 1200px) { .hs-rail { display: flex; } }
-.hs-thumb {
-  position: relative; width: 108px; height: 72px; padding: 0; overflow: hidden; cursor: pointer;
-  border: 2px solid rgba(255, 255, 255, .38); border-radius: 12px; background: #0b1a15; opacity: .72;
-  transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, border-color .25s ease, box-shadow .3s ease;
-}
-.hs-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .3s ease; }
-.hs-thumb:hover, .hs-thumb:focus-visible { opacity: 1; transform: translateX(-10px) scale(1.07); border-color: #fff; box-shadow: 0 14px 28px rgba(0, 0, 0, .4); }
-.hs-thumb:hover img, .hs-thumb:focus-visible img { transform: scale(1.14); }
-.hs-thumb.is-active { opacity: 1; transform: translateX(-10px); border-color: var(--gold); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-.hs-thumb.is-active:hover { transform: translateX(-10px) scale(1.04); }
-
-/* counter, caption and buttons (bottom right on desktop, bottom left on phones) */
-.hs-meta { position: absolute; right: var(--hs-edge); bottom: 30px; display: flex; align-items: center; gap: 14px; color: #fff; }
-.hs-cap { display: none; text-align: right; line-height: 1.3; margin-right: 6px; max-width: 32ch; }
-@media (min-width: 900px) { .hs-cap { display: grid; gap: 2px; } }
-.hs-cap-t { font-family: var(--serif); font-size: 1.05rem; font-weight: 500; text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
-.hs-cap-c { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
-@keyframes hs-cap-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hs-cap.is-in .hs-cap-t, .hs-cap.is-in .hs-cap-c { animation: hs-cap-in .7s cubic-bezier(.2, .7, .2, 1) both; }
-.hs-cap.is-in .hs-cap-c { animation-delay: .08s; }
-
-.hs-count { font-size: .78rem; font-weight: 600; letter-spacing: .14em; opacity: .9; white-space: nowrap; }
-.hs-count b { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; letter-spacing: 0; margin-right: 2px; }
-
-.hs-btns { display: flex; align-items: center; gap: 8px; }
 .hs-btn {
-  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #fff;
+  position: absolute; right: calc(var(--hs-edge) + 74px); bottom: 30px;
+  width: 38px; height: 38px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #fff;
   border: 1px solid rgba(255, 255, 255, .45); border-radius: 50%;
-  background: rgba(16, 38, 31, .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgba(10, 24, 19, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   transition: transform .3s cubic-bezier(.2, .8, .2, 1), background .25s ease, color .25s ease, border-color .25s ease, box-shadow .3s ease;
 }
-.hs-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; }
+.hs-btn svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
 .hs-btn:hover, .hs-btn:focus-visible { background: #fff; color: var(--dark); border-color: #fff; transform: scale(1.1); box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
 .hs-btn:active { transform: scale(.94); }
-.hs-prev:hover svg { transform: translateX(-2px); }
-.hs-next:hover svg { transform: translateX(2px); }
 .hs-toggle .i-play { display: none; }
 .hs-toggle[aria-pressed="true"] .i-pause { display: none; }
 .hs-toggle[aria-pressed="true"] .i-play { display: block; }
-.hs-toggle .i-play, .hs-toggle .i-pause { fill: currentColor; stroke: none; }
-
-.hs-seg:focus-visible, .hs-btn:focus-visible, .hs-thumb:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.hs-seg:focus-visible, .hs-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 @media (max-width: 700px) {
-  .hs-meta { left: 16px; right: auto; bottom: 34px; gap: 10px; }
-  .hs-btn { width: 38px; height: 38px; }
-  .hs-btn svg { width: 16px; height: 16px; }
-  .hs-count b { font-size: 1.3rem; }
+  .hero { padding-bottom: 92px; }
+  .hs-btn { right: auto; left: 16px; bottom: 34px; width: 34px; height: 34px; }
 }
 
 /* ---------- entrance of the hero text ---------- */

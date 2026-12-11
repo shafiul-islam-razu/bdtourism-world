@@ -1,7 +1,7 @@
 /*
   BD Tourism . World: home page hero photo slider
   Photos, captions and alt text are in index.html (.hs-slide figures).
-  Controls (thumbnails, arrows, progress bar, pause button) are built here,
+  The slim progress bar and the pause button are built here,
   so with JavaScript off the first photo simply shows as a still image.
 */
 (function () {
@@ -25,20 +25,14 @@
   var hoverPause = false, focusPause = false, inView = true;
   var loaded = [];
 
-  function pad(i) { return (i < 10 ? "0" : "") + i; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
 
   /* ---------- build controls ---------- */
-  var ICON_PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  var ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var ICON_PAUSE = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
   var ICON_PLAY = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
 
-  var rail = el("div", "hs-rail");
-  rail.setAttribute("role", "group");
-  rail.setAttribute("aria-label", "Choose a photo");
   var bar = el("div", "hs-bar");
-  var thumbs = [], segs = [];
+  var segs = [];
 
   slides.forEach(function (s, i) {
     var cap = s.getAttribute("data-caption") || ("Photo " + (i + 1));
@@ -46,40 +40,16 @@
     s.setAttribute("aria-roledescription", "slide");
     s.setAttribute("aria-label", (i + 1) + " of " + n + ": " + cap);
 
-    var t = el("button", "hs-thumb");
-    t.type = "button";
-    t.setAttribute("aria-label", "Show photo " + (i + 1) + ": " + cap);
-    var ti = new Image();
-    ti.alt = ""; ti.decoding = "async"; ti.loading = "lazy";
-    ti.width = 192; ti.height = 128;
-    ti.src = s.getAttribute("data-thumb") || "";
-    t.appendChild(ti);
-    t.addEventListener("click", function () { goTo(i, true); });
-    rail.appendChild(t); thumbs.push(t);
-
     var g = el("button", "hs-seg", '<span class="hs-fill"></span>');
     g.type = "button";
-    g.setAttribute("aria-label", "Go to photo " + (i + 1));
+    g.setAttribute("aria-label", "Show photo " + (i + 1) + ": " + cap);
     g.addEventListener("click", function () { goTo(i, true); });
     bar.appendChild(g); segs.push(g);
   });
 
-  var meta = el("div", "hs-meta");
-  var capBox = el("div", "hs-cap", '<span class="hs-cap-t"></span><span class="hs-cap-c">Photo &middot; Shafiul Islam Razu</span>');
-  var capT = capBox.querySelector(".hs-cap-t");
-  var count = el("div", "hs-count");
-  var countB = el("b"); var countTail = el("span");
-  count.appendChild(countB); count.appendChild(countTail);
-  countTail.textContent = "/ " + pad(n);
-  var btns = el("div", "hs-btns");
   var bToggle = el("button", "hs-btn hs-toggle", ICON_PAUSE + ICON_PLAY);
   bToggle.type = "button";
-  var bPrev = el("button", "hs-btn hs-prev", ICON_PREV); bPrev.type = "button"; bPrev.setAttribute("aria-label", "Previous photo");
-  var bNext = el("button", "hs-btn hs-next", ICON_NEXT); bNext.type = "button"; bNext.setAttribute("aria-label", "Next photo");
-  btns.appendChild(bToggle); btns.appendChild(bPrev); btns.appendChild(bNext);
-  meta.appendChild(capBox); meta.appendChild(count); meta.appendChild(btns);
-
-  ui.appendChild(rail); ui.appendChild(bar); ui.appendChild(meta);
+  ui.appendChild(bar); ui.appendChild(bToggle);
 
   /* ---------- image loading (first photo is in the HTML, the rest load after the page) ---------- */
   function ensureLoaded(i) {
@@ -148,10 +118,6 @@
     s.removeAttribute("aria-hidden");
     cur = next;
 
-    thumbs.forEach(function (t, i) {
-      t.classList.toggle("is-active", i === cur);
-      if (i === cur) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
-    });
     segs.forEach(function (g, i) {
       g.classList.remove("is-active");
       g.classList.toggle("is-done", i < cur);
@@ -160,10 +126,6 @@
     void bar.offsetWidth;                       // restart the progress animation
     segs[cur].classList.add("is-active");
     segs[cur].setAttribute("aria-current", "true");
-
-    countB.textContent = pad(cur + 1);
-    capT.textContent = s.getAttribute("data-caption") || "";
-    capBox.classList.remove("is-in"); void capBox.offsetWidth; capBox.classList.add("is-in");
   }
 
   function goTo(next, byUser) {
@@ -180,16 +142,19 @@
   }
   function go(d, byUser) { goTo(cur + d, byUser); }
 
-  bPrev.addEventListener("click", function () { go(-1, true); });
-  bNext.addEventListener("click", function () { go(1, true); });
   bToggle.addEventListener("click", function () { userPaused = !userPaused; sync(); });
 
   /* pause while the pointer or keyboard focus is on the controls */
-  [rail, bar, meta].forEach(function (g) {
+  [bar, bToggle].forEach(function (g) {
     g.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hoverPause = true; sync(); } });
     g.addEventListener("pointerleave", function () { hoverPause = false; sync(); });
   });
-  ui.addEventListener("focusin", function () { focusPause = true; sync(); });
+  // only keyboard focus pauses; a mouse click leaves focus on the button and must not freeze the slideshow
+  ui.addEventListener("focusin", function (e) {
+    var kb = true;
+    try { kb = e.target.matches(":focus-visible"); } catch (err) {}
+    focusPause = kb; sync();
+  });
   ui.addEventListener("focusout", function () { focusPause = false; sync(); });
   ui.addEventListener("keydown", function (e) {
     if (e.key === "ArrowLeft") { go(-1, true); e.preventDefault(); }
